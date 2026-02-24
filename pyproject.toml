@@ -1,0 +1,14 @@
+[project]
+name = "spellracer"
+version = "0.1.0"
+description = "A fast-paced spelling game where you race against the clock to identify misspelled words"
+authors = [{name = "oceanKahuna"}]
+requires-python = ">=3.9"
+dependencies = [
+    "flask>=3.0.0",
+    "werkzeug>=3.0.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/oceanKahuna/spellracer"
+Repository = "https://github.com/oceanKahuna/spellracer"

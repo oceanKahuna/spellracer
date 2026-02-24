@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpellRacer - Find the Misspelling!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .info-box {
+            text-align: center;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 5px;
+        }
+
+        #timer.warning {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .sentence-container {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            line-height: 2;
+        }
+
+        .sentence {
+            font-size: 1.8em;
+            color: #333;
+            user-select: none;
+        }
+
+        .word {
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 5px;
+            transition: all 0.2s;
+            display: inline-block;
+            margin: 0 2px;
+        }
+
+        .word:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .word.correct {
+            background: #51cf66;
+            color: white;
+            animation: correctAnim 0.5s;
+        }
+
+        .word.incorrect {
+            background: #ff6b6b;
+            color: white;
+            animation: incorrectAnim 0.5s;
+        }
+
+        @keyframes correctAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes incorrectAnim {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+
+        .punctuation {
+            cursor: default;
+            padding: 0;
+            margin: 0 2px;
+        }
+
+        .punctuation:hover {
+            background: none;
+            transform: none;
+        }
+
+        .start-screen, .results-screen {
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .time-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .time-option {
+            background: white;
+            border: 3px solid #667eea;
+            color: #667eea;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .time-option:hover {
+            background: #f0f0ff;
+            transform: translateY(-2px);
+        }
+
+        .time-option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .time-label {
+            display: block;
+            font-size: 0.8em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .results-list {
+            margin-top: 30px;
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #ddd;
+        }
+
+        .result-item.correct-result {
+            border-left-color: #51cf66;
+        }
+
+        .result-item.incorrect-result {
+            border-left-color: #ff6b6b;
+        }
+
+        .result-word {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .result-correction {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏁 SpellRacer</h1>
+        <p class="subtitle">Find the misspelled word before time runs out!</p>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <p style="font-size: 1.2em; margin-bottom: 20px; color: #666;">
+                Click on the misspelled word in each sentence.<br>
+                Choose your time limit and get ready!
+            </p>
+            
+            <div class="time-selector">
+                <div class="time-option" onclick="selectTime(15)">
+                    15s
+                    <span class="time-label">Quick</span>
+                </div>
+                <div class="time-option selected" onclick="selectTime(30)">
+                    30s
+                    <span class="time-label">Standard</span>
+                </div>
+                <div class="time-option" onclick="selectTime(60)">
+                    60s
+                    <span class="time-label">Challenge</span>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="startGame()">Start Game</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <div class="game-info">
+                <div class="info-box">
+                    <div class="info-label">Time Left</div>
+                    <div class="info-value" id="timer">60</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Score</div>
+                    <div class="info-value" id="score">0</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">Attempts</div>
+                    <div class="info-value" id="attempts">0</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="sentence-container">
+                <div class="sentence" id="sentence"></div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden results-screen">
+            <h2 style="color: #667eea; margin-bottom: 20px;">Game Over!</h2>
+            <div class="score-display" id="finalScore">0</div>
+            <p style="font-size: 1.2em; color: #666; margin-bottom: 20px;">
+                You identified <span id="correctCount" style="color: #51cf66; font-weight: bold;">0</span> out of 
+                <span id="totalAttempts" style="font-weight: bold;">0</span> misspellings!
+            </p>
+            
+            <div class="results-list" id="resultsList"></div>
+            
+            <button class="btn" onclick="location.reload()" style="margin-top: 30px;">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        let sentences = [];
+        let currentIndex = 0;
+        let score = 0;
+        let attempts = 0;
+        let timeLeft = 30; // Default time
+        let selectedTime = 30; // Store selected time
+        let timerInterval = null;
+        let results = [];
+
+        async function loadSentences() {
+            const response = await fetch('/api/sentences');
+            sentences = await response.json();
+        }
+
+        function selectTime(seconds) {
+            selectedTime = seconds;
+            timeLeft = seconds;
+            
+            // Update UI to show selection
+            document.querySelectorAll('.time-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.closest('.time-option').classList.add('selected');
+        }
+
+        function startGame() {
+            timeLeft = selectedTime; // Use the selected time
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('timer').textContent = timeLeft;
+            
+            startTimer();
+            displaySentence();
+        }
+
+        function startTimer() {
+            const warningThreshold = Math.ceil(selectedTime * 0.25); // Warning at 25% time left
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= warningThreshold) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function displaySentence() {
+            if (currentIndex >= sentences.length) {
+                endGame();
+                return;
+            }
+
+            const sentenceData = sentences[currentIndex];
+            const sentenceDiv = document.getElementById('sentence');
+            sentenceDiv.innerHTML = '';
+
+            sentenceData.words.forEach((wordObj, index) => {
+                const span = document.createElement('span');
+                span.textContent = wordObj.text;
+                
+                if (wordObj.is_punctuation) {
+                    span.className = 'punctuation';
+                } else {
+                    span.className = 'word';
+                    span.onclick = () => checkWord(wordObj, span);
+                }
+                
+                sentenceDiv.appendChild(span);
+            });
+
+            updateProgress();
+        }
+
+        function checkWord(wordObj, element) {
+            attempts++;
+            document.getElementById('attempts').textContent = attempts;
+
+            const sentenceData = sentences[currentIndex];
+            const isCorrect = wordObj.is_misspelled;
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                score++;
+                document.getElementById('score').textContent = score;
+                
+                results.push({
+                    correct: true,
+                    misspelled: sentenceData.misspelled_word,
+                    correction: sentenceData.correct_spelling,
+                    sentence: sentenceData.full_sentence
+                });
+            } else {
+                element.classList.add('incorrect');
+                
+                results.push({
+                    correct: false,
+                    misspelled: sentenceData.misspelled_word,
+                    correction: sentenceData.correct_spelling,
+                    sentence: sentenceData.full_sentence,
+                    clicked: wordObj.text
+                });
+            }
+
+            // Disable all word clicks temporarily
+            const allWords = document.querySelectorAll('.word');
+            allWords.forEach(w => w.onclick = null);
+
+            // Move to next sentence after brief delay
+            setTimeout(() => {
+                currentIndex++;
+                displaySentence();
+            }, 600);
+        }
+
+        function updateProgress() {
+            const progress = (currentIndex / sentences.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('totalAttempts').textContent = attempts;
+            
+            displayResults();
+        }
+
+        function displayResults() {
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+            
+            results.forEach((result, index) => {
+                const div = document.createElement('div');
+                div.className = `result-item ${result.correct ? 'correct-result' : 'incorrect-result'}`;
+                
+                const icon = result.correct ? '✓' : '✗';
+                const status = result.correct ? 'Correct!' : 'Incorrect';
+                
+                let html = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 1.5em;">${icon}</span>
+                        <span style="font-weight: bold; color: ${result.correct ? '#51cf66' : '#ff6b6b'};">${status}</span>
+                    </div>
+                    <div style="margin-top: 10px; color: #333;">${result.sentence}</div>
+                `;
+                
+                if (!result.correct) {
+                    html += `
+                        <div class="result-correction">
+                            You clicked: <strong>${result.clicked}</strong> | 
+                            Misspelled word: <strong>${result.misspelled}</strong> → 
+                            Correct: <strong>${result.correction}</strong>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="result-correction">
+                            <strong>${result.misspelled}</strong> → <strong>${result.correction}</strong>
+                        </div>
+                    `;
+                }
+                
+                div.innerHTML = html;
+                resultsList.appendChild(div);
+            });
+        }
+
+        // Load sentences when page loads
+        loadSentences();
+    </script>
+</body>
+</html>
